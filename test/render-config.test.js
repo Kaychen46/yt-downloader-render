@@ -16,8 +16,10 @@ test('Render Docker build keeps dev dependencies available for Next.js compilati
   assert.match(dockerfile, /NODE_ENV=production npm run build/);
 });
 
-test('Render uses fallback YouTube clients and exposes cookie secret configuration', () => {
-  assert.match(renderYaml, /player_client=android_vr/);
+test('Render uses a cookie-compatible client with a PO token provider', () => {
+  assert.match(renderYaml, /player_client=mweb/);
+  assert.match(dockerfile, /bgutil-ytdlp-pot-provider/);
+  assert.match(dockerfile, /YTDLP_PLUGIN_DIR/);
   assert.match(renderYaml, /YTDLP_COOKIES_B64/);
 });
 
