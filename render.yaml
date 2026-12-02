@@ -8,8 +8,6 @@ services:
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
-      - key: NODE_ENV
-        value: production
       - key: DOWNLOAD_DIR
         value: /app/downloads
       - key: YTDLP_EXTRACTOR_ARGS
