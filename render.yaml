@@ -11,7 +11,7 @@ services:
       - key: DOWNLOAD_DIR
         value: /app/downloads
       - key: YTDLP_EXTRACTOR_ARGS
-        value: youtube:player_client=android_vr
+        value: youtube:player_client=mweb
       - key: AUTH_PASSWORD
         sync: false
       - key: AUTH_SECRET
