@@ -63,7 +63,7 @@ const YTDLP_RETRIES = process.env.YTDLP_RETRIES ?? '3';
 // 以便遇到需要其他 client 的影片時調整。
 const YTDLP_EXTRACTOR_ARGS = getExtractorArgs(process.env);
 const YTDLP_COOKIE_FILE = resolveCookieFile(process.env);
-const YTDLP_COOKIE_ARGS = getCookieArgs(YTDLP_COOKIE_FILE);
+const YTDLP_COOKIE_ARGS = getCookieArgs(YTDLP_COOKIE_FILE, YTDLP_EXTRACTOR_ARGS);
 
 
 export interface DownloadRequest {
