@@ -22,13 +22,13 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
 RUN corepack enable \
   && corepack prepare pnpm@9.15.0 --activate \
-  && pnpm install --frozen-lockfile
+  && pnpm install --frozen-lockfile --prod=false
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 建置 Next.js
 # ─────────────────────────────────────────────────────────────────────────────
 COPY . .
-RUN npm run build
+RUN NODE_ENV=development npm run build
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 執行環境設定
@@ -42,3 +42,23 @@ ENV DOWNLOAD_DIR=/app/downloads
 EXPOSE 10000
 
 CMD ["sh", "-c", "npm start -- -p ${PORT:-10000}"]
+
+---YAML---
+services:
+  - type: web
+    name: yt-downloader
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DOWNLOAD_DIR
+        value: /app/downloads
+      - key: YTDLP_EXTRACTOR_ARGS
+        value: youtube:player_client=android
+      - key: AUTH_PASSWORD
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
