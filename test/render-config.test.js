@@ -12,6 +12,5 @@ test('Render Dockerfile downloads the standalone Linux yt-dlp binary', () => {
 
 test('Render Docker build keeps dev dependencies available for Next.js compilation', () => {
   assert.match(dockerfile, /pnpm install --frozen-lockfile --prod=false/);
-  assert.match(dockerfile, /NODE_ENV=development npm run build/);
+  assert.match(dockerfile, /NODE_ENV=production npm run build/);
 });
-

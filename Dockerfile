@@ -28,7 +28,9 @@ RUN corepack enable \
 # 建置 Next.js
 # ─────────────────────────────────────────────────────────────────────────────
 COPY . .
-RUN NODE_ENV=development npm run build
+# Next.js production builds must run with the standard production environment.
+# Dev dependencies remain installed above via pnpm --prod=false.
+RUN NODE_ENV=production npm run build
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 執行環境設定
@@ -42,4 +44,3 @@ ENV DOWNLOAD_DIR=/app/downloads
 EXPOSE 10000
 
 CMD ["sh", "-c", "npm start -- -p ${PORT:-10000}"]
-
