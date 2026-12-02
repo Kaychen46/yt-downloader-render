@@ -13,7 +13,7 @@ const {
 
 test('uses anti-bot fallback clients by default', () => {
   assert.equal(getExtractorArgs({}), DEFAULT_EXTRACTOR_ARGS);
-  assert.match(DEFAULT_EXTRACTOR_ARGS, /android_vr/);
+  assert.match(DEFAULT_EXTRACTOR_ARGS, /mweb/);
 });
 
 test('turns a Netscape cookie secret into a private temporary file', () => {
@@ -35,7 +35,7 @@ test('turns a Netscape cookie secret into a private temporary file', () => {
 
 test('does not pass cookies to android_vr because that client rejects cookies', () => {
   assert.deepEqual(
-    getCookieArgs('/tmp/youtube-cookies.txt', DEFAULT_EXTRACTOR_ARGS),
+    getCookieArgs('/tmp/youtube-cookies.txt', 'youtube:player_client=android_vr'),
     [],
   );
 });
@@ -64,3 +64,4 @@ test('ignores invalid cookie content instead of sending it to yt-dlp', () => {
     null,
   );
 });
+
