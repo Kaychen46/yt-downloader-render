@@ -22,3 +22,4 @@ services:
         limits:
           memory: 1G
           cpus: '1.5'
+

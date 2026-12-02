@@ -43,22 +43,3 @@ EXPOSE 10000
 
 CMD ["sh", "-c", "npm start -- -p ${PORT:-10000}"]
 
----YAML---
-services:
-  - type: web
-    name: yt-downloader
-    runtime: docker
-    plan: free
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    healthCheckPath: /api/health
-    autoDeploy: true
-    envVars:
-      - key: DOWNLOAD_DIR
-        value: /app/downloads
-      - key: YTDLP_EXTRACTOR_ARGS
-        value: youtube:player_client=android
-      - key: AUTH_PASSWORD
-        sync: false
-      - key: AUTH_SECRET
-        sync: false

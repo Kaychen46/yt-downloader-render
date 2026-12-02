@@ -1,0 +1,18 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+test('identifies a YouTube CDN timeout with an actionable network message', () => {
+  const { formatDownloadError } = require('../lib/download-errors');
+  const raw = "ERROR: [download] Got error: Connection to rr1---sn.googlevideo.com timed out. Giving up after 10 retries";
+
+  assert.equal(
+    formatDownloadError(raw),
+    '無法連線到 YouTube 媒體伺服器（googlevideo.com）。請檢查防火牆、DNS、VPN/代理或改用其他網路後重試。',
+  );
+});
+
+test('preserves unrelated yt-dlp errors', () => {
+  const { formatDownloadError } = require('../lib/download-errors');
+  assert.equal(formatDownloadError('ERROR: [youtube] Video unavailable'), 'ERROR: [youtube] Video unavailable');
+});
+

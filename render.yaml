@@ -16,3 +16,4 @@ services:
         sync: false
       - key: AUTH_SECRET
         sync: false
+

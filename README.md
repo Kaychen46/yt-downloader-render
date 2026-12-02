@@ -145,3 +145,4 @@ yt-downloader/
 - 單一容器最大記憶體限制為 **1GB**，單次下載最大檔案為 **2GB**
 - 本機 Docker 使用 `localhost:9999`；Render 會由平台提供 HTTPS 網址並注入 `PORT`，不需要在網址中輸入 port
 - 不要把 `.env`、`AUTH_PASSWORD` 或 `AUTH_SECRET` 提交到公開 repository
+
