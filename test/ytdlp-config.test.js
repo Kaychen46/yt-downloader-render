@@ -14,7 +14,6 @@ const {
 test('uses anti-bot fallback clients by default', () => {
   assert.equal(getExtractorArgs({}), DEFAULT_EXTRACTOR_ARGS);
   assert.match(DEFAULT_EXTRACTOR_ARGS, /android_vr/);
-  assert.match(DEFAULT_EXTRACTOR_ARGS, /tv_embedded/);
 });
 
 test('turns a Netscape cookie secret into a private temporary file', () => {

@@ -17,7 +17,7 @@ test('Render Docker build keeps dev dependencies available for Next.js compilati
 });
 
 test('Render uses fallback YouTube clients and exposes cookie secret configuration', () => {
-  assert.match(renderYaml, /player_client=android_vr,tv_embedded,android/);
+  assert.match(renderYaml, /player_client=android_vr/);
   assert.match(renderYaml, /YTDLP_COOKIES_B64/);
 });
 

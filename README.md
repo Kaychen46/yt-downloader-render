@@ -110,7 +110,7 @@ Production 必須設定：
 |------|------|
 | `AUTH_PASSWORD` | 網頁登入密碼，不要提交到 Git |
 | `AUTH_SECRET` | 簽署登入 Cookie 的隨機密鑰，不要提交到 Git |
-| `YTDLP_EXTRACTOR_ARGS` | 預設為 `youtube:player_client=android_vr,tv_embedded,android`，用來降低資料中心 IP 的反機器人阻擋 |
+| `YTDLP_EXTRACTOR_ARGS` | 預設為 `youtube:player_client=android_vr`，用來降低資料中心 IP 的反機器人阻擋 |
 | `YTDLP_COOKIES_B64` | 選用的 YouTube Netscape Cookie 檔 base64；只放在 Render Secret，不要提交到 Git |
 
 ---
