@@ -110,8 +110,10 @@ Production 必須設定：
 |------|------|
 | `AUTH_PASSWORD` | 網頁登入密碼，不要提交到 Git |
 | `AUTH_SECRET` | 簽署登入 Cookie 的隨機密鑰，不要提交到 Git |
-| `YTDLP_EXTRACTOR_ARGS` | 預設為 `youtube:player_client=android_vr`，用來降低資料中心 IP 的反機器人阻擋 |
+| `YTDLP_EXTRACTOR_ARGS` | 預設為 `youtube:player_client=mweb`。有 Cookie 時，舊設定若只指定不支援 Cookie 的 Android 或 iOS client，會改用 `mweb`。 |
 | `YTDLP_COOKIES_B64` | 選用的 YouTube Netscape Cookie 檔 base64；只放在 Render Secret，不要提交到 Git |
+
+若使用 [Render Secret File](https://render.com/docs/configure-environment-variables#secret-files)，可將 `YTDLP_COOKIES_FILE` 指向 `/etc/secrets/` 下的檔案。搜尋和下載會各自使用一份暫存副本，並在 yt-dlp 結束後刪除。若網站顯示 yt-dlp 已收到 Cookie，但 YouTube 仍要求登入，請先確認 YouTube 的登入狀態和影片存取權限。[yt-dlp 的 YouTube Cookie 說明](https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies)
 
 ---
 

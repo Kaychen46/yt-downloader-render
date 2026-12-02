@@ -65,3 +65,40 @@ test('ignores invalid cookie content instead of sending it to yt-dlp', () => {
   );
 });
 
+test('uses a cookie-compatible client for an existing legacy override when cookies are available', () => {
+  const env = { YTDLP_EXTRACTOR_ARGS: 'youtube:player-client=android_vr,ios;lang=zh-TW' };
+  assert.equal(getExtractorArgs(env, false), env.YTDLP_EXTRACTOR_ARGS);
+  const args = getExtractorArgs(env, true);
+  assert.equal(args, 'youtube:player-client=mweb;lang=zh-TW');
+  assert.deepEqual(getCookieArgs('cookies.txt', args), ['--cookies', 'cookies.txt']);
+});
+
+test('gives concurrent processes separate cookie files and leaves the original alone', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'yt-dlp-cookie-isolation-'));
+  const source = path.join(root, 'source.txt');
+  const contents = '# Netscape HTTP Cookie File\n.youtube.com\tTRUE\t/\tFALSE\t0\tSID\ttest\n';
+  try {
+    fs.writeFileSync(source, contents);
+    const env = { YTDLP_COOKIES_FILE: source };
+    const a = resolveCookieFile(env, root);
+    const b = resolveCookieFile(env, root);
+    assert.notEqual(a, b);
+    fs.writeFileSync(a, 'modified by yt-dlp');
+    assert.equal(fs.readFileSync(b, 'utf8'), contents);
+    assert.equal(fs.readFileSync(source, 'utf8'), contents);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('rejects a mounted file without a Netscape cookie header', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'yt-dlp-cookie-invalid-'));
+  const source = path.join(root, 'source.txt');
+  try {
+    fs.writeFileSync(source, 'bad file');
+    assert.equal(resolveCookieFile({ YTDLP_COOKIES_FILE: source }, root), null);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+

@@ -377,7 +377,8 @@ export function DownloadForm() {
             </div>
             <button
               id="retry-btn"
-              onClick={() => setStatus(videoInfo ? 'ready' : 'idle')}
+              onClick={videoInfo ? () => setStatus('ready') : fetchInfo}
+              disabled={!url.trim()}
               className="btn-secondary w-full text-sm"
             >
               🔄 重試

@@ -19,6 +19,8 @@ import { buildFormatArg } from './format-selection';
 import {
   getCookieArgs,
   getExtractorArgs,
+  hasCookieConfiguration,
+  removeCookieFile,
   resolveCookieFile,
 } from './ytdlp-config';
 
@@ -57,13 +59,6 @@ const FFMPEG_BIN = resolveFfmpegPath();
 const YTDLP_PROXY = process.env.YTDLP_PROXY;
 const YTDLP_SOCKET_TIMEOUT = process.env.YTDLP_SOCKET_TIMEOUT ?? '20';
 const YTDLP_RETRIES = process.env.YTDLP_RETRIES ?? '3';
-// YouTube 近期對部分 web/web_safari 串流啟用 SABR/PO token，
-// 會讓影片資訊可以取得，但實際影音 URL 回覆 HTTP 403。
-// Android client 對這類影片仍會提供可下載的串流；允許環境變數覆寫，
-// 以便遇到需要其他 client 的影片時調整。
-const YTDLP_EXTRACTOR_ARGS = getExtractorArgs(process.env);
-const YTDLP_COOKIE_FILE = resolveCookieFile(process.env);
-const YTDLP_COOKIE_ARGS = getCookieArgs(YTDLP_COOKIE_FILE, YTDLP_EXTRACTOR_ARGS);
 const YTDLP_PLUGIN_DIR = process.env.YTDLP_PLUGIN_DIR;
 const YTDLP_POT_SCRIPT = process.env.YTDLP_POT_SCRIPT;
 const YTDLP_PLUGIN_ARGS = [
@@ -73,6 +68,32 @@ const YTDLP_PLUGIN_ARGS = [
     : []),
 ];
 
+function spawnYtDlp(args: string[], url: string, timeout: number) {
+  const cookieFile = resolveCookieFile();
+  const extractorArgs = getExtractorArgs(process.env, Boolean(cookieFile));
+  const cookieArgs = getCookieArgs(cookieFile, extractorArgs);
+  const cookieStatus = cookieArgs.length ? 'ready' : hasCookieConfiguration() ? 'invalid' : 'missing';
+
+  try {
+    const proc = spawn(YTDLP_BIN, [
+      '--no-playlist',
+      '--socket-timeout', YTDLP_SOCKET_TIMEOUT,
+      '--retries', YTDLP_RETRIES,
+      '--extractor-args', extractorArgs,
+      ...YTDLP_PLUGIN_ARGS,
+      ...cookieArgs,
+      ...(NODE_BIN ? ['--js-runtimes', `node:${NODE_BIN}`] : []),
+      ...(YTDLP_PROXY ? ['--proxy', YTDLP_PROXY] : []),
+      ...args,
+      url,
+    ], { timeout });
+    proc.once('close', () => removeCookieFile(cookieFile));
+    return { proc, cookieStatus };
+  } catch (error) {
+    removeCookieFile(cookieFile);
+    throw error;
+  }
+}
 
 export interface DownloadRequest {
   url: string;
@@ -93,25 +114,11 @@ export interface VideoInfo {
 
 /**
  * 取得影片元資料（不下載）
- * F2 修正：同時收集 stderr，錯誤時回傳 yt-dlp 的真實訊息
+ * 收集 stderr，以便區分上游錯誤和 Cookie 設定狀態。
  */
 export async function getVideoInfo(url: string): Promise<VideoInfo> {
   return new Promise((resolve, reject) => {
-    const args = [
-      '--dump-json',
-      '--no-playlist',
-      '--no-warnings',
-    '--socket-timeout', YTDLP_SOCKET_TIMEOUT,
-    '--retries', YTDLP_RETRIES,
-    '--extractor-args', YTDLP_EXTRACTOR_ARGS,
-    ...YTDLP_PLUGIN_ARGS,
-    ...YTDLP_COOKIE_ARGS,
-    ...(NODE_BIN ? ['--js-runtimes', `node:${NODE_BIN}`] : []),
-      ...(YTDLP_PROXY ? ['--proxy', YTDLP_PROXY] : []),
-      url,
-    ];
-
-    const proc = spawn(YTDLP_BIN, args, { timeout: 30_000 });
+    const { proc, cookieStatus } = spawnYtDlp(['--dump-json', '--no-warnings'], url, 30_000);
     let stdout = '';
     let stderr = '';  // F2：收集 stderr
 
@@ -120,9 +127,8 @@ export async function getVideoInfo(url: string): Promise<VideoInfo> {
 
     proc.on('close', (code) => {
       if (code !== 0) {
-        // F2：回傳真實錯誤訊息，而非通用的 'yt-dlp failed'
         const errMsg = stderr.trim() || 'yt-dlp 執行失敗，請確認影片連結是否正確';
-        return reject(new Error(errMsg));
+        return reject(new Error(formatDownloadError(errMsg, cookieStatus)));
       }
       try {
         const data = JSON.parse(stdout);
@@ -244,22 +250,12 @@ export function startDownload(
     : 'mp4';
 
   const args = [
-    '--no-playlist',
     '--restrict-filenames',
     '--newline',
-    '--socket-timeout', YTDLP_SOCKET_TIMEOUT,
-    '--retries', YTDLP_RETRIES,
     '--fragment-retries', YTDLP_RETRIES,
-    '--extractor-args', YTDLP_EXTRACTOR_ARGS,
-    ...YTDLP_PLUGIN_ARGS,
-    ...YTDLP_COOKIE_ARGS,
     '--progress-template',
     'download:%(progress._percent_str)s %(progress._speed_str)s %(progress._eta_str)s',
-    // yt-dlp 新版需要 JS runtime 來解析 YouTube 頁面
-    // 若找到 Node.js 則指定使用，避免 WARNING 並提升相容性
-    ...(NODE_BIN ? ['--js-runtimes', `node:${NODE_BIN}`] : []),
     ...(FFMPEG_BIN ? ['--ffmpeg-location', FFMPEG_BIN] : []),
-    ...(YTDLP_PROXY ? ['--proxy', YTDLP_PROXY] : []),
     '-f', buildFormatArg(opts.format, opts.quality),
     '-o', outputTemplate,
     ...(opts.format === 'mp3'
@@ -270,10 +266,9 @@ export function startDownload(
       ? []
       : ['--merge-output-format', mergeFormat]),
     '--max-filesize', '2G',
-    opts.url,
   ];
 
-  const proc = spawn(YTDLP_BIN, args, { timeout: 600_000 });
+  const { proc, cookieStatus } = spawnYtDlp(args, opts.url, 600_000);
 
   // 標記任務為正式下載中
   jobStore.startDownloading(jobId);
@@ -328,10 +323,10 @@ export function startDownload(
 
       jobStore.complete(jobId, filename);
     } else {
-      // 回傳真實錯誤訊息（包含 stderr 內容）
-      const errDetail = stderrBuffer.trim().split('\n').pop()?.trim() || '';
+      const stderr = stderrBuffer.trim();
+      const errDetail = stderr.split('\n').findLast((line) => line.startsWith('ERROR:')) ?? stderr;
       cleanupPartialFiles(jobId);
-      jobStore.fail(jobId, formatDownloadError(errDetail || `yt-dlp 結束碼：${code}`));
+      jobStore.fail(jobId, formatDownloadError(errDetail || `yt-dlp 結束碼：${code}`, cookieStatus));
     }
   });
 

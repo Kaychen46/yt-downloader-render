@@ -26,3 +26,17 @@ test('turns YouTube bot checks into an actionable cookie message', () => {
   assert.doesNotMatch(message, /Sign in to confirm/);
 });
 
+test('distinguishes invalid settings from cookies supplied to yt-dlp', () => {
+  const { formatDownloadError } = require('../lib/download-errors');
+  const raw = "ERROR: [youtube] Sign in to confirm you're not a bot";
+  assert.match(formatDownloadError(raw, 'invalid'), /格式不正確|無法讀取/);
+  assert.match(formatDownloadError(raw, 'ready'), /已提供.*仍要求/);
+});
+
+test('does not confuse a private video with a server-wide verification failure', () => {
+  const { formatDownloadError } = require('../lib/download-errors');
+  const raw = 'ERROR: [youtube] Private video. Sign in if you have been granted access to this video. Use --cookies-from-browser';
+  assert.match(formatDownloadError(raw, 'ready'), /私人影片/);
+  assert.doesNotMatch(formatDownloadError(raw, 'ready'), /YTDLP_COOKIES_B64/);
+});
+
