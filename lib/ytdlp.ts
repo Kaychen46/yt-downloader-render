@@ -16,6 +16,11 @@ import { jobStore } from './store';
 import { resolveFfmpegPath, resolveYtDlpPath } from './executables';
 import { formatDownloadError } from './download-errors';
 import { buildFormatArg } from './format-selection';
+import {
+  getCookieArgs,
+  getExtractorArgs,
+  resolveCookieFile,
+} from './ytdlp-config';
 
 const DOWNLOAD_DIR =
   process.env.DOWNLOAD_DIR ?? path.join(process.cwd(), 'downloads');
@@ -56,8 +61,9 @@ const YTDLP_RETRIES = process.env.YTDLP_RETRIES ?? '3';
 // 會讓影片資訊可以取得，但實際影音 URL 回覆 HTTP 403。
 // Android client 對這類影片仍會提供可下載的串流；允許環境變數覆寫，
 // 以便遇到需要其他 client 的影片時調整。
-const YTDLP_EXTRACTOR_ARGS =
-  process.env.YTDLP_EXTRACTOR_ARGS ?? 'youtube:player_client=android';
+const YTDLP_EXTRACTOR_ARGS = getExtractorArgs(process.env);
+const YTDLP_COOKIE_FILE = resolveCookieFile(process.env);
+const YTDLP_COOKIE_ARGS = getCookieArgs(YTDLP_COOKIE_FILE);
 
 
 export interface DownloadRequest {
@@ -90,6 +96,7 @@ export async function getVideoInfo(url: string): Promise<VideoInfo> {
     '--socket-timeout', YTDLP_SOCKET_TIMEOUT,
     '--retries', YTDLP_RETRIES,
     '--extractor-args', YTDLP_EXTRACTOR_ARGS,
+    ...YTDLP_COOKIE_ARGS,
     ...(NODE_BIN ? ['--js-runtimes', `node:${NODE_BIN}`] : []),
       ...(YTDLP_PROXY ? ['--proxy', YTDLP_PROXY] : []),
       url,
@@ -235,6 +242,7 @@ export function startDownload(
     '--retries', YTDLP_RETRIES,
     '--fragment-retries', YTDLP_RETRIES,
     '--extractor-args', YTDLP_EXTRACTOR_ARGS,
+    ...YTDLP_COOKIE_ARGS,
     '--progress-template',
     'download:%(progress._percent_str)s %(progress._speed_str)s %(progress._eta_str)s',
     // yt-dlp 新版需要 JS runtime 來解析 YouTube 頁面

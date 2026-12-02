@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getVideoInfo } from '@/lib/ytdlp';
 import { validateYouTubeURL } from '@/lib/validators';
+import { formatDownloadError } from '@/lib/download-errors';
 
 export const runtime = 'nodejs';
 
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error('[/api/info] error:', error);
     return NextResponse.json(
-      { error: error.message || '無法取得影片資訊，請稍後再試' },
+      { error: formatDownloadError(error.message || '無法取得影片資訊，請稍後再試') },
       { status: 500 }
     );
   }

@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 
 const dockerfile = fs.readFileSync(path.join(__dirname, '..', 'Dockerfile'), 'utf8');
+const renderYaml = fs.readFileSync(path.join(__dirname, '..', 'render.yaml'), 'utf8');
 
 test('Render Dockerfile downloads the standalone Linux yt-dlp binary', () => {
   assert.match(dockerfile, /releases\/latest\/download\/yt-dlp_linux/);
@@ -14,3 +15,9 @@ test('Render Docker build keeps dev dependencies available for Next.js compilati
   assert.match(dockerfile, /pnpm install --frozen-lockfile --prod=false/);
   assert.match(dockerfile, /NODE_ENV=production npm run build/);
 });
+
+test('Render uses fallback YouTube clients and exposes cookie secret configuration', () => {
+  assert.match(renderYaml, /player_client=android_vr,tv_embedded,android/);
+  assert.match(renderYaml, /YTDLP_COOKIES_B64/);
+});
+

@@ -43,7 +43,8 @@ docker compose up --build
 4. 在 Render 的 Environment 設定 `AUTH_PASSWORD` 與 `AUTH_SECRET`：
    - `AUTH_PASSWORD`：你登入網站要輸入的密碼。
    - `AUTH_SECRET`：至少 32 字元的隨機字串，只供伺服器簽署登入 Cookie。
-5. 部署完成後，使用 Render 提供的 `https://<服務名稱>.onrender.com` 網址登入。
+5. 如果 YouTube 顯示「Sign in to confirm you're not a bot」，請在 Render 的 Environment 新增 `YTDLP_COOKIES_B64` Secret。它必須是 Netscape/Mozilla 格式 `cookies.txt` 的 base64；不要把 Cookie 檔或 base64 值提交到 GitHub。
+6. 部署完成後，使用 Render 提供的 `https://<服務名稱>.onrender.com` 網址登入。
 
 Render 免費方案注意事項：
 
@@ -109,7 +110,8 @@ Production 必須設定：
 |------|------|
 | `AUTH_PASSWORD` | 網頁登入密碼，不要提交到 Git |
 | `AUTH_SECRET` | 簽署登入 Cookie 的隨機密鑰，不要提交到 Git |
-| `YTDLP_EXTRACTOR_ARGS` | 預設為 `youtube:player_client=android`，用來降低部分影片的 HTTP 403 |
+| `YTDLP_EXTRACTOR_ARGS` | 預設為 `youtube:player_client=android_vr,tv_embedded,android`，用來降低資料中心 IP 的反機器人阻擋 |
+| `YTDLP_COOKIES_B64` | 選用的 YouTube Netscape Cookie 檔 base64；只放在 Render Secret，不要提交到 Git |
 
 ---
 

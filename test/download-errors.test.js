@@ -16,3 +16,13 @@ test('preserves unrelated yt-dlp errors', () => {
   assert.equal(formatDownloadError('ERROR: [youtube] Video unavailable'), 'ERROR: [youtube] Video unavailable');
 });
 
+test('turns YouTube bot checks into an actionable cookie message', () => {
+  const { formatDownloadError } = require('../lib/download-errors');
+  const message = formatDownloadError(
+    "ERROR: [youtube] qMWApdv0OIc: Sign in to confirm you're not a bot",
+  );
+
+  assert.match(message, /YTDLP_COOKIES_B64/);
+  assert.doesNotMatch(message, /Sign in to confirm/);
+});
+
