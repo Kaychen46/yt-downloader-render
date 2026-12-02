@@ -33,6 +33,13 @@ test('turns a Netscape cookie secret into a private temporary file', () => {
   }
 });
 
+test('does not pass cookies to android_vr because that client rejects cookies', () => {
+  assert.deepEqual(
+    getCookieArgs('/tmp/youtube-cookies.txt', DEFAULT_EXTRACTOR_ARGS),
+    [],
+  );
+});
+
 test('copies a configured read-only cookie file to a writable temporary file', () => {
   const sourceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'yt-dlp-cookie-source-'));
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'yt-dlp-cookie-temp-'));
@@ -57,4 +64,3 @@ test('ignores invalid cookie content instead of sending it to yt-dlp', () => {
     null,
   );
 });
-
