@@ -64,6 +64,14 @@ const YTDLP_RETRIES = process.env.YTDLP_RETRIES ?? '3';
 const YTDLP_EXTRACTOR_ARGS = getExtractorArgs(process.env);
 const YTDLP_COOKIE_FILE = resolveCookieFile(process.env);
 const YTDLP_COOKIE_ARGS = getCookieArgs(YTDLP_COOKIE_FILE, YTDLP_EXTRACTOR_ARGS);
+const YTDLP_PLUGIN_DIR = process.env.YTDLP_PLUGIN_DIR;
+const YTDLP_POT_SCRIPT = process.env.YTDLP_POT_SCRIPT;
+const YTDLP_PLUGIN_ARGS = [
+  ...(YTDLP_PLUGIN_DIR ? ['--plugin-dirs', YTDLP_PLUGIN_DIR] : []),
+  ...(YTDLP_POT_SCRIPT
+    ? ['--extractor-args', `youtubepot-bgutilscript:script_path=${YTDLP_POT_SCRIPT}`]
+    : []),
+];
 
 
 export interface DownloadRequest {
@@ -96,6 +104,7 @@ export async function getVideoInfo(url: string): Promise<VideoInfo> {
     '--socket-timeout', YTDLP_SOCKET_TIMEOUT,
     '--retries', YTDLP_RETRIES,
     '--extractor-args', YTDLP_EXTRACTOR_ARGS,
+    ...YTDLP_PLUGIN_ARGS,
     ...YTDLP_COOKIE_ARGS,
     ...(NODE_BIN ? ['--js-runtimes', `node:${NODE_BIN}`] : []),
       ...(YTDLP_PROXY ? ['--proxy', YTDLP_PROXY] : []),
@@ -242,6 +251,7 @@ export function startDownload(
     '--retries', YTDLP_RETRIES,
     '--fragment-retries', YTDLP_RETRIES,
     '--extractor-args', YTDLP_EXTRACTOR_ARGS,
+    ...YTDLP_PLUGIN_ARGS,
     ...YTDLP_COOKIE_ARGS,
     '--progress-template',
     'download:%(progress._percent_str)s %(progress._speed_str)s %(progress._eta_str)s',
