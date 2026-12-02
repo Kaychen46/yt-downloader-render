@@ -2,14 +2,14 @@ FROM node:24-bookworm-slim AS base
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 安裝 ffmpeg 和 yt-dlp
-# F11 修正：使用 yt-dlp 官方二進位，不需要 Python / pip
+# F11 修正：使用 yt-dlp 官方 Linux standalone 二進位，不需要 Python / pip
 #            容器體積更小、啟動更快、避免 --break-system-packages 風險
 # ─────────────────────────────────────────────────────────────────────────────
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ffmpeg curl ca-certificates \
   && rm -rf /var/lib/apt/lists/* \
   && curl -L \
-     "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp" \
+     "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux" \
      -o /usr/local/bin/yt-dlp \
   && chmod +x /usr/local/bin/yt-dlp \
   && yt-dlp --version
