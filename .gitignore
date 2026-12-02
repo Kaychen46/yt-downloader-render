@@ -1,0 +1,19 @@
+# 依賴
+node_modules/
+.next/
+
+# 下載的影片檔案（不進版控）
+downloads/
+
+# 環境變數
+.env
+.env.local
+.env.production
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 日誌
+*.log
+npm-debug.log*

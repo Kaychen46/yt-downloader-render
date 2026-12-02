@@ -1,0 +1,24 @@
+# F12 修正：移除過時的 version 欄位（Docker Compose v2 已廢棄）
+
+services:
+  app:
+    build: .
+    ports:
+      - '9999:9999'
+    volumes:
+      # 下載的檔案映射到本機，容器重啟後不會遺失
+      - ./downloads:/app/downloads
+    environment:
+      - NODE_ENV=production
+      - PORT=9999
+      - DOWNLOAD_DIR=/app/downloads
+      - AUTH_PASSWORD=${AUTH_PASSWORD:?請在 .env 設定 AUTH_PASSWORD}
+      - AUTH_SECRET=${AUTH_SECRET:?請在 .env 設定 AUTH_SECRET}
+      - YTDLP_EXTRACTOR_ARGS=youtube:player_client=android
+    restart: unless-stopped
+    # 資源限制：防止 yt-dlp 下載時吃光記憶體/CPU
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.5'

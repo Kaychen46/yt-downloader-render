@@ -1,0 +1,44 @@
+FROM node:24-bookworm-slim AS base
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 安裝 ffmpeg 和 yt-dlp
+# F11 修正：使用 yt-dlp 官方二進位，不需要 Python / pip
+#            容器體積更小、啟動更快、避免 --break-system-packages 風險
+# ─────────────────────────────────────────────────────────────────────────────
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ffmpeg curl ca-certificates \
+  && rm -rf /var/lib/apt/lists/* \
+  && curl -L \
+     "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp" \
+     -o /usr/local/bin/yt-dlp \
+  && chmod +x /usr/local/bin/yt-dlp \
+  && yt-dlp --version
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 安裝 Node.js 依賴
+# ─────────────────────────────────────────────────────────────────────────────
+WORKDIR /app
+
+COPY package.json pnpm-lock.yaml ./
+RUN corepack enable \
+  && corepack prepare pnpm@9.15.0 --activate \
+  && pnpm install --frozen-lockfile
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 建置 Next.js
+# ─────────────────────────────────────────────────────────────────────────────
+COPY . .
+RUN npm run build
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 執行環境設定
+# ─────────────────────────────────────────────────────────────────────────────
+RUN mkdir -p /app/downloads
+
+ENV NODE_ENV=production
+ENV PORT=10000
+ENV DOWNLOAD_DIR=/app/downloads
+
+EXPOSE 10000
+
+CMD ["sh", "-c", "npm start -- -p ${PORT:-10000}"]
